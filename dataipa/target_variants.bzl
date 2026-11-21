@@ -1,6 +1,7 @@
 targets = [
     # keep sorted
     "bengal",
+    "msm8952",
     "canoe",
     "chora",
     "gen3auto",
@@ -36,6 +37,7 @@ vm_types = [
 
 vm_target_bases = [
     "sun",
+    "msm8952",
     "canoe",
     "lahaina",
     "bengal",

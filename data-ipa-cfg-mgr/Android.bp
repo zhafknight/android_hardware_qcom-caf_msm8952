@@ -1,5 +1,5 @@
 soong_namespace {
     imports: [
-        "hardware/qcom-caf/sm8850"
+        "hardware/qcom-caf/msm8952"
     ],
 }
