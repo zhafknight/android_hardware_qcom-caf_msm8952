@@ -1,0 +1,73 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+cc_defaults {
+    name: "msm8952_mm_audio_aenc_defaults",
+    vendor: true,
+    cflags: [
+        "-DQC_MODIFIED",
+        "-D_ANDROID_",
+        "-D_ENABLE_QC_MSG_LOG_",
+        "-DVERBOSE",
+        "-D_DEBUG",
+        "-DAUDIOV2",
+        "-Wno-sign-conversion",
+        "-Wno-format",
+        "-Wno-sign-compare",
+        "-Wno-unused-parameter",
+        "-Wno-unused-variable",
+        "-Wno-macro-redefined",
+    ],
+    header_libs: [
+        "libomxcore_headers",
+        "media_plugin_headers",
+        "qti_kernel_headers",
+        "msm8952_kernel_uapi_headers",
+    ],
+    shared_libs: [
+        "libutils",
+        "liblog",
+    ],
+}
+
+cc_library_shared {
+    name: "libOmxAacEnc",
+    defaults: ["msm8952_mm_audio_aenc_defaults"],
+    local_include_dirs: ["aenc-aac/qdsp6/inc"],
+    srcs: [
+        "aenc-aac/qdsp6/src/aenc_svr.c",
+        "aenc-aac/qdsp6/src/omx_aac_aenc.cpp",
+    ],
+}
+
+cc_library_shared {
+    name: "libOmxAmrEnc",
+    defaults: ["msm8952_mm_audio_aenc_defaults"],
+    local_include_dirs: ["aenc-amrnb/qdsp6/inc"],
+    srcs: [
+        "aenc-amrnb/qdsp6/src/aenc_svr.c",
+        "aenc-amrnb/qdsp6/src/omx_amr_aenc.cpp",
+    ],
+}
+
+cc_library_shared {
+    name: "libOmxEvrcEnc",
+    defaults: ["msm8952_mm_audio_aenc_defaults"],
+    local_include_dirs: ["aenc-evrc/qdsp6/inc"],
+    srcs: [
+        "aenc-evrc/qdsp6/src/aenc_svr.c",
+        "aenc-evrc/qdsp6/src/omx_evrc_aenc.cpp",
+    ],
+}
+
+cc_library_shared {
+    name: "libOmxQcelp13Enc",
+    defaults: ["msm8952_mm_audio_aenc_defaults"],
+    local_include_dirs: ["aenc-qcelp13/qdsp6/inc"],
+    srcs: [
+        "aenc-qcelp13/qdsp6/src/aenc_svr.c",
+        "aenc-qcelp13/qdsp6/src/omx_qcelp13_aenc.cpp",
+    ],
+}
