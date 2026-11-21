@@ -38,7 +38,9 @@ bool Debug::IsAhardwareBufferDisabled() {
   return (value == 1);
 }
 bool Debug::IsUBWCDisabled() {
-  int value = 0;
+  // Default UBWC disabled on MSM8952/MSM8976 (Adreno 510 lacks SM8850 UBWC v4/v5)
+  // unless explicitly enabled via vendor.gralloc.disable_ubwc=0.
+  int value = 1;
   GetProperty(DISABLE_UBWC_PROP, &value);
   return (value == 1);
 }
@@ -57,7 +59,8 @@ bool Debug::IsSecurePreviewOnlyEnabled() {
   return (value == 1);
 }
 bool Debug::UseDMABufHeaps() {
-  int value = 0;
+  // Linux 6.18 natively uses /dev/dma_heap/system.
+  int value = 1;
   GetProperty(USE_DMA_BUF_HEAPS_PROP, &value);
   return (value == 1);
 }

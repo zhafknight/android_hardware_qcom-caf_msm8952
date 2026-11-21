@@ -41,6 +41,13 @@ Error SnapDMAAllocator::AllocBuffer(AllocData *ad) {
   unsigned int flags = ad->flags;
 
   dma_dev_fd_ = buffer_allocator_.Alloc(ad->heap_name, ad->size, flags, ad->align);
+  if (dma_dev_fd_ < 0 && ad->heap_name != "system") {
+    // Fallback to mainline Linux 6.x standard /dev/dma_heap/system when QCOM vendor heaps
+    // (qcom,system / qcom,system-uncached / qcom,display) are absent.
+    DLOGW("libdma alloc failed on heap %s (fd=%d), falling back to system heap",
+          ad->heap_name.c_str(), dma_dev_fd_);
+    dma_dev_fd_ = buffer_allocator_.Alloc("system", ad->size, flags, ad->align);
+  }
 
   if (dma_dev_fd_ < 0) {
     DLOGE("libdma alloc failed fd %d size %d align %d heap_name %s flags %x", dma_dev_fd_, ad->size,
@@ -166,10 +173,16 @@ void SnapDMAAllocator::GetHeapInfo(vendor_qti_hardware_display_common_BufferUsag
                                    unsigned int *flags, unsigned int *alloc_size) {
   // Query Camera Security Framework in order to allocate from legacy/non-legacy heap
   GetCSFVersion();
-  std::string heap_name = "qcom,system";
+  auto heap_list = buffer_allocator_.GetDmabufHeapList();
+  bool has_qcom_system = heap_list.find("qcom,system") != heap_list.end();
+  std::string heap_name = has_qcom_system ? "qcom,system" : "system";
 
   if (uncached_heap_prop_ && use_uncached) {
-    heap_name = "qcom,system-uncached";
+    if (heap_list.find("qcom,system-uncached") != heap_list.end()) {
+      heap_name = "qcom,system-uncached";
+    } else if (heap_list.find("system-uncached") != heap_list.end()) {
+      heap_name = "system-uncached";
+    }
   }
   unsigned int type = 0;
   if (static_cast<uint64_t>(usage & vendor_qti_hardware_display_common_BufferUsage::PROTECTED)) {

@@ -1,0 +1,39 @@
+//
+// Copyright (C) 2026 The LineageOS Project
+// SPDX-License-Identifier: Apache-2.0
+//
+
+soong_config_module_type {
+    name: "msm8952_memtrack_cc_library_shared",
+    module_type: "cc_library_shared",
+    config_namespace: "ANDROID",
+    value_variables: ["target_board_platform"],
+    properties: [
+        "name",
+    ],
+}
+
+msm8952_memtrack_cc_library_shared {
+    name: "memtrack.qcom",
+    soong_config_variables: {
+        target_board_platform: {
+            name: "memtrack.%s",
+            conditions_default: {
+                name: "memtrack.qcom",
+            },
+        },
+    },
+    vendor: true,
+    relative_install_path: "hw",
+    header_libs: ["libhardware_headers"],
+    cflags: [
+        "-Wall",
+        "-Werror",
+        "-Wno-sign-conversion",
+    ],
+    shared_libs: ["liblog"],
+    srcs: [
+        "memtrack_msm.c",
+        "kgsl.c",
+    ],
+}
