@@ -1,0 +1,51 @@
+cc_library_shared {
+    name: "libmcs",
+    owner: "qti",
+    vendor: true,
+
+    srcs: ["mcs/src/mcs.c"],
+
+    local_include_dirs: ["mcs/inc"],
+
+    header_libs: [
+        "libacdb_headers",
+        "libspf-headers",
+    ],
+
+    shared_libs: [
+        "libagm",
+        "libar-acdb",
+        "libats",
+        "libaudioroute",
+        "libcutils",
+        "libexpat",
+        "liblog",
+        "liblx-osal",
+        "libtinyalsa",
+    ],
+}
+
+cc_binary {
+    name: "mcs_test",
+    owner: "qti",
+    vendor: true,
+
+    srcs: ["mcs/test/src/mcs-test.c"],
+
+    local_include_dirs: ["mcs/inc"],
+
+    header_libs: [
+        "libacdb_headers",
+        "libspf-headers",
+    ],
+
+    shared_libs: [
+        "libar-acdb",
+        "libats",
+        "libaudioroute",
+        "liblog",
+        "liblx-osal",
+        "libmcs",
+        "libtinyalsa",
+    ],
+}
