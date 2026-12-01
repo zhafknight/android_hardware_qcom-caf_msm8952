@@ -369,15 +369,10 @@ int cin_configure_input_stream(struct stream_in *in, struct audio_config *in_con
         flags |= audio_extn_utils_get_perf_mode_flag();
     }
 
-#ifdef AUDIO_GKI_ENABLED
     /* out->compr_config.codec->reserved[0] is for compr_passthr */
     cin_data->compr_config.codec->reserved[0] = compr_passthr;
     /* out->compr_config.codec->reserved[1] is for flags */
     cin_data->compr_config.codec->reserved[1] = flags;
-#else
-    cin_data->compr_config.codec->compr_passthr =  compr_passthr;
-    cin_data->compr_config.codec->flags = flags;
-#endif
     if ((in->flags & AUDIO_INPUT_FLAG_TIMESTAMP) ||
         (in->flags & AUDIO_INPUT_FLAG_PASSTHROUGH)) {
         compress_config_set_timstamp_flag(&cin_data->compr_config);

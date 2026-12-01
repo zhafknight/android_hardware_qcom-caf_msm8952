@@ -13,6 +13,8 @@
 #include "PalCommon.h"
 #include <cutils/properties.h>
 
+__attribute__((weak)) uint32_t pal_log_lvl = (PAL_LOG_ERR | PAL_LOG_INFO);
+
 std::mutex PluginManager::mPluginManagerMutex;
 std::vector<pm_item_t> PluginManager::registeredStreams = {};
 std::vector<pm_item_t> PluginManager::registeredSessions = {};

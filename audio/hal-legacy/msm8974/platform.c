@@ -9941,12 +9941,8 @@ static void platform_check_hdmi_backend_cfg(struct audio_device* adev,
           sample_rate, channels, usecase->id);
 
     if (is_offload_usecase(usecase->id)) {
-#ifdef AUDIO_GKI_ENABLED
         /* out->compr_config.codec->reserved[0] is for compr_passthr */
         compr_passthr = usecase->stream.out->compr_config.codec->reserved[0];
-#else
-        compr_passthr = usecase->stream.out->compr_config.codec->compr_passthr;
-#endif
     }
 
     if (audio_extn_passthru_is_enabled() && audio_extn_passthru_is_active()

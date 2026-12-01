@@ -2000,35 +2000,47 @@ int get_snd_codec_id(audio_format_t format)
     case AUDIO_FORMAT_WMA:
         id = SND_AUDIOCODEC_WMA;
         break;
-#ifndef AUDIO_DISABLE_COMPRESS_FORMAT
+#if !defined(AUDIO_DISABLE_COMPRESS_FORMAT) && defined(SND_AUDIOCODEC_WMA_PRO)
     case AUDIO_FORMAT_WMA_PRO:
         id = SND_AUDIOCODEC_WMA_PRO;
         break;
 #endif
+#ifdef SND_AUDIOCODEC_MP2
     case AUDIO_FORMAT_MP2:
         id = SND_AUDIOCODEC_MP2;
         break;
+#endif
+#ifdef SND_AUDIOCODEC_AC3
     case AUDIO_FORMAT_AC3:
         id = SND_AUDIOCODEC_AC3;
         break;
+#endif
+#ifdef SND_AUDIOCODEC_EAC3
     case AUDIO_FORMAT_E_AC3:
     case AUDIO_FORMAT_E_AC3_JOC:
         id = SND_AUDIOCODEC_EAC3;
         break;
+#endif
+#ifdef SND_AUDIOCODEC_DTS
     case AUDIO_FORMAT_DTS:
     case AUDIO_FORMAT_DTS_HD:
         id = SND_AUDIOCODEC_DTS;
         break;
+#endif
+#ifdef SND_AUDIOCODEC_TRUEHD
     case AUDIO_FORMAT_DOLBY_TRUEHD:
         id = SND_AUDIOCODEC_TRUEHD;
         break;
+#endif
     case AUDIO_FORMAT_IEC61937:
         id = SND_AUDIOCODEC_IEC61937;
         break;
-#ifndef AUDIO_DISABLE_COMPRESS_FORMAT
+#if !defined(AUDIO_DISABLE_COMPRESS_FORMAT) && defined(SND_AUDIOCODEC_DSD)
     case AUDIO_FORMAT_DSD:
         id = SND_AUDIOCODEC_DSD;
         break;
+#endif
+#if !defined(AUDIO_DISABLE_COMPRESS_FORMAT) && defined(SND_AUDIOCODEC_APTX)
     case AUDIO_FORMAT_APTX:
         id = SND_AUDIOCODEC_APTX;
         break;
