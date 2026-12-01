@@ -52,9 +52,16 @@ CameraInfo *CameraInfo::s_instance = nullptr;
 
 CameraInfo *CameraInfo::GetInstance() {
   static mutex s_lock;
+  static bool s_initialized = false;
   lock_guard<mutex> obj(s_lock);
-  if (!s_instance) {
-    s_instance = new CameraInfo();
+  if (!s_initialized) {
+    s_initialized = true;
+    CameraInfo *inst = new CameraInfo();
+    if (inst->libcamera_utils_) {
+      s_instance = inst;
+    } else {
+      delete inst;
+    }
   }
 
   return s_instance;

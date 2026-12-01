@@ -1363,14 +1363,15 @@ int GetAlignedWidthAndHeight(const BufferInfo &info, unsigned int *alignedw,
   switch (format) {
     case static_cast<int>(PixelFormat::YCRCB_420_SP):
       /*
-      * Todo: relook this alignment again
-      * Change made to unblock the software EIS feature from camera
-      * Currently using same alignment as camera doing
-      */
-#ifndef QMAA
-      aligned_w = INT(MMM_COLOR_FMT_Y_STRIDE(MMM_COLOR_FMT_NV21, width));
-      aligned_h = INT(MMM_COLOR_FMT_Y_SCANLINES(MMM_COLOR_FMT_NV21, height));
-#endif
+       * Match legacy msm8952/msm8976 gralloc + QCamera3HWI preview/callback padding:
+       * width aligned to GPU pixel alignment (64), height unpadded (CAM_PAD_TO_2).
+       */
+      if (AdrenoMemInfo::GetInstance() != nullptr) {
+        alignment = AdrenoMemInfo::GetInstance()->GetGpuPixelAlignment();
+      } else {
+        alignment = 64;
+      }
+      aligned_w = ALIGN(width, alignment);
       break;
     case HAL_PIXEL_FORMAT_YCbCr_420_SP:
       if (usage & ONLY_GPU_USAGE_MASK) {
@@ -1456,8 +1457,17 @@ int GetAlignedWidthAndHeight(const BufferInfo &info, unsigned int *alignedw,
 #endif
       break;
     case HAL_PIXEL_FORMAT_NV21_ZSL:
-      aligned_w = ALIGN(width, 64);
-      aligned_h = ALIGN(height, 64);
+      if (usage & BufferUsage::CAMERA_INPUT) {
+        aligned_w = ALIGN(width, 64);
+        aligned_h = ALIGN(height, 64);
+      } else {
+        if (AdrenoMemInfo::GetInstance() != nullptr) {
+          alignment = AdrenoMemInfo::GetInstance()->GetGpuPixelAlignment();
+        } else {
+          alignment = 64;
+        }
+        aligned_w = ALIGN(width, alignment);
+      }
       break;
     default:
       break;
@@ -1634,6 +1644,8 @@ int GetImplDefinedFormat(uint64_t usage, int format) {
       } else {
         gr_format = HAL_PIXEL_FORMAT_NV12_ENCODEABLE;  // NV12
       }
+    } else if (usage & BufferUsage::VIDEO_DECODER) {
+      gr_format = HAL_PIXEL_FORMAT_YCbCr_420_SP_VENUS;
     } else if (usage & GRALLOC_USAGE_PRIVATE_10BIT && format != HAL_PIXEL_FORMAT_YCbCr_420_888) {
       if (usage & GRALLOC_USAGE_PRIVATE_ALLOC_UBWC) {
         gr_format = HAL_PIXEL_FORMAT_YCbCr_420_TP10_UBWC;
@@ -1655,9 +1667,10 @@ int GetImplDefinedFormat(uint64_t usage, int format) {
           gr_format = HAL_PIXEL_FORMAT_NV21_ZSL;  // NV21
         }
       } else {
-        gr_format = HAL_PIXEL_FORMAT_YCbCr_420_SP_VENUS;  // NV12 preview
+        gr_format = static_cast<int>(PixelFormat::YCRCB_420_SP);  // NV21 preview (matches QCameraFormat.h)
       }
-    } else if (usage & BufferUsage::COMPOSER_OVERLAY) {
+    } else if ((usage & BufferUsage::COMPOSER_OVERLAY) &&
+               format != static_cast<int>(PixelFormat::YCBCR_420_888)) {
       // XXX: If we still haven't set a format, default to RGBA8888
       gr_format = static_cast<int>(PixelFormat::RGBA_8888);
     } else if (format == static_cast<int>(PixelFormat::YCBCR_420_888)) {
@@ -3235,13 +3248,18 @@ Error GetMetaDataInternal(void *buffer, int64_t type, void *in, void **out) {
         *out = &handle->layer_count;
       }
       break;
-    case (int64_t)StandardMetadataType::PIXEL_FORMAT_REQUESTED:
+    case (int64_t)StandardMetadataType::PIXEL_FORMAT_REQUESTED: {
+      static const int32_t kYCbCr420_888 = static_cast<int32_t>(PixelFormat::YCBCR_420_888);
+      bool is_impl_yuv = (handle->format == HAL_PIXEL_FORMAT_NV21_ZSL ||
+                          handle->format == HAL_PIXEL_FORMAT_YCbCr_420_SP_VENUS);
+      int32_t req_format = is_impl_yuv ? kYCbCr420_888 : handle->format;
       if (copy) {
-        *(reinterpret_cast<PixelFormat *>(in)) = (PixelFormat)handle->format;
+        *(reinterpret_cast<PixelFormat *>(in)) = (PixelFormat)req_format;
       } else {
-        *out = &handle->format;
+        *out = is_impl_yuv ? const_cast<int32_t *>(&kYCbCr420_888) : &handle->format;
       }
       break;
+    }
     case (int64_t)StandardMetadataType::USAGE:
       if (copy) {
         *(reinterpret_cast<uint64_t *>(in)) = (uint64_t)handle->usage;

@@ -98,12 +98,8 @@ struct private_handle_t {
   uint64_t base;
   uint64_t base_metadata;
   uint64_t gpuaddr;
-#ifdef GRALLOC_HANDLE_HAS_RESERVED_SIZE
   unsigned int reserved_size;
-#endif
-#ifdef GRALLOC_HANDLE_HAS_CUSTOM_CONTENT_MD_RESERVED_SIZE
   unsigned int custom_content_md_reserved_size;
-#endif
 #ifdef __cplusplus
   static const int kNumFds = 2;
   static const int kMagic = 'gmsm';
@@ -136,13 +132,9 @@ struct private_handle_t {
         offset_metadata(0),
         base(0),
         base_metadata(0),
-        gpuaddr(0)
-#ifdef GRALLOC_HANDLE_HAS_RESERVED_SIZE
-        ,reserved_size(0)
-#endif
-#ifdef GRALLOC_HANDLE_HAS_CUSTOM_CONTENT_MD_RESERVED_SIZE
-        ,custom_content_md_reserved_size(0)
-#endif
+        gpuaddr(0),
+        reserved_size(0),
+        custom_content_md_reserved_size(0)
 #ifdef GRALLOC_HANDLE_HAS_UBWCP_FORMAT
         ,linear_size(0)
         ,ubwcp_format(format)

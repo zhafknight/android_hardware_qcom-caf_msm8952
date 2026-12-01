@@ -298,8 +298,10 @@ Error BufferManager::FreeBuffer(std::shared_ptr<Buffer> buf) {
 
   auto meta_size = GetMetaDataSize(hnd->reserved_size, buf->custom_content_md_size);
 
+#ifdef GRALLOC_HANDLE_HAS_UBWCP_FORMAT
   if (hnd->ubwcp_format)
     size = hnd->linear_size;
+#endif
 
   if (allocator_->FreeBuffer(reinterpret_cast<void *>(hnd->base), size, hnd->offset, hnd->fd,
                              buf->ion_handle_main) != 0) {

@@ -39,9 +39,8 @@
 namespace gralloc {
 
 AllocInterface *AllocInterface::GetInstance() {
-  // Detect DMABUF Heaps usage
-  char property[PROPERTY_VALUE_MAX];
-  if (property_get(USE_DMA_BUF_HEAPS_PROP, property, NULL) > 0) {
+  // Default to DMABUF Heaps (/dev/dma_heap/system) on mainline Linux 6.18
+  if (property_get_bool(USE_DMA_BUF_HEAPS_PROP, 1)) {
     return DmaManager::GetInstance();
   } else {
     return DmaLegacyManager::GetInstance();

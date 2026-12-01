@@ -710,10 +710,8 @@ static int32_t Perform(int operation, va_list args) {
         return static_cast<int32_t>(GRALLOC1_ERROR_BAD_VALUE);
       }
 
-      BufferDim_t buffer_dim;
-      if (getMetaDataValue(hnd, GET_BUFFER_GEOMETRY, &buffer_dim) == Error::NONE) {
-        *stride = buffer_dim.sliceWidth;
-      } else {
+      int height = hnd->height;
+      if (GetCustomDimensions(hnd, stride, &height) != 0) {
         *stride = hnd->width;
       }
     } break;
@@ -765,7 +763,7 @@ static int32_t Perform(int operation, va_list args) {
       *aligned_height = INT(alignedh);
     } break;
 
-    case GRALLOC_MODULE_PERFORM_QTI_COLORSPACE_FROM_HANDLE: {
+    case GRALLOC_MODULE_PERFORM_GET_COLOR_SPACE_FROM_HANDLE: {
       private_handle_t *hnd = va_arg(args, private_handle_t *);
       int *color_space = va_arg(args, int *);
 
@@ -796,7 +794,7 @@ static int32_t Perform(int operation, va_list args) {
       }
     } break;
 
-    case GRALLOC_MODULE_PERFORM_QTI_MAP_SECURE_BUFFER_INFO: {
+    case GRALLOC_MODULE_PERFORM_GET_MAP_SECURE_BUFFER_INFO: {
       private_handle_t *hnd = va_arg(args, private_handle_t *);
       int *map_secure_buffer = va_arg(args, int *);
 
@@ -808,7 +806,7 @@ static int32_t Perform(int operation, va_list args) {
         return static_cast<int32_t>(GRALLOC1_ERROR_BAD_VALUE);
       }
 
-      if (getMetaDataValue(hnd, QTI_MAP_SECURE_BUFFER, map_secure_buffer) != Error::NONE) {
+      if (GetMetaDataValue(hnd, QTI_MAP_SECURE_BUFFER, map_secure_buffer) != Error::NONE) {
         *map_secure_buffer = 0;
       }
     } break;
@@ -827,7 +825,7 @@ static int32_t Perform(int operation, va_list args) {
 
       *flag = hnd->flags & qtigralloc::PRIV_FLAGS_UBWC_ALIGNED;
       int linear_format = 0;
-      if (getMetaDataValue(hnd, QTI_LINEAR_FORMAT, &linear_format) == Error::NONE) {
+      if (GetMetaDataValue(hnd, QTI_LINEAR_FORMAT, &linear_format) == Error::NONE) {
         if (linear_format) {
           *flag = 0;
         }
@@ -851,6 +849,25 @@ static int32_t Perform(int operation, va_list args) {
       }
     } break;
 
+    case GRALLOC1_MODULE_PERFORM_GET_BUFFER_SIZE_AND_DIMENSIONS: {
+      int width = va_arg(args, int);
+      int height = va_arg(args, int);
+      int format = va_arg(args, int);
+      uint64_t usage = va_arg(args, uint64_t);
+      usage |= va_arg(args, uint64_t);
+      uint32_t *aligned_width = va_arg(args, uint32_t *);
+      uint32_t *aligned_height = va_arg(args, uint32_t *);
+      uint32_t *size = va_arg(args, uint32_t *);
+      if (!aligned_width || !aligned_height || !size) {
+        return static_cast<int32_t>(GRALLOC1_ERROR_BAD_VALUE);
+      }
+      BufferInfo info(width, height, format, usage);
+      int err = GetBufferSizeAndDimensions(info, size, aligned_width, aligned_height);
+      if (err) {
+        return static_cast<int32_t>(GRALLOC1_ERROR_BAD_VALUE);
+      }
+    } break;
+
     case GRALLOC1_MODULE_PERFORM_GET_INTERLACE_FLAG: {
       private_handle_t *hnd = va_arg(args, private_handle_t *);
       int *flag = va_arg(args, int *);
@@ -863,12 +880,12 @@ static int32_t Perform(int operation, va_list args) {
         return static_cast<int32_t>(GRALLOC1_ERROR_BAD_VALUE);
       }
 
-      if (getMetaDataValue(hnd, QTI_PP_PARAM_INTERLACED, flag) != Error::NONE) {
+      if (GetMetaDataValue(hnd, QTI_PP_PARAM_INTERLACED, flag) != Error::NONE) {
         *flag = 0;
       }
     } break;
 
-    case GRALLOC_MODULE_PERFORM_QTI_SINGLE_BUFFER_MODE: {
+    case GRALLOC_MODULE_PERFORM_SET_SINGLE_BUFFER_MODE: {
       private_handle_t *hnd = va_arg(args, private_handle_t *);
       uint32_t *enable = va_arg(args, uint32_t *);
       if (private_handle_t::validate(hnd) != 0) {
@@ -879,7 +896,7 @@ static int32_t Perform(int operation, va_list args) {
       }
     } break;
 
-    case GRALLOC_MODULE_PERFORM_QTI_GRAPHICS_METADATA: {
+    case GRALLOC_MODULE_PERFORM_GET_GRAPHICS_METADATA: {
       private_handle_t *hnd = va_arg(args, private_handle_t *);
 
       if (private_handle_t::validate(hnd) != 0) {
@@ -888,7 +905,7 @@ static int32_t Perform(int operation, va_list args) {
 
       void *graphic_metadata = va_arg(args, void *);
 
-      if (getMetaDataValue(hnd, QTI_GRAPHICS_METADATA, graphic_metadata) != Error::NONE) {
+      if (GetMetaDataValue(hnd, QTI_GRAPHICS_METADATA, graphic_metadata) != Error::NONE) {
         graphic_metadata = NULL;
         return static_cast<int32_t>(GRALLOC1_ERROR_UNSUPPORTED);
       }

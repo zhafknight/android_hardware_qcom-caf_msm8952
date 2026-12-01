@@ -287,6 +287,45 @@ cc_library_shared {
     vintf_fragments: ["mapper.qti.xml"],
 }
 
+// gralloc1 compatibility bridge for legacy Adreno 510 eglSubDriverAndroid.so
+cc_library_shared {
+    name: "gralloc.msm8952",
+    defaults: [
+        "qtidisplay_common_defaults",
+    ],
+    sanitize: {
+        integer_overflow: true,
+    },
+    vendor: true,
+    relative_install_path: "hw",
+    header_libs: [
+        "display_headers",
+        "libbase_headers",
+        "snapalloc_interface_headers",
+        "common_interface_headers",
+    ],
+    shared_libs: [
+        "libhidlbase",
+        "libgrallocutils",
+        "libgralloccore",
+        "libgralloctypes",
+        "libgralloc.qti",
+        "libsync",
+        "libhardware",
+        "libdmabufheap",
+        "android.hardware.graphics.allocator-V2-ndk",
+        "libvndksupport",
+    ],
+    cflags: [
+        "-DLOG_TAG=\"qdgralloc\"",
+        "-D__QTI_DISPLAY_GRALLOC__",
+        "-Wno-sign-conversion",
+    ],
+    srcs: [
+        "gr_device_impl.cpp",
+    ],
+}
+
 // Allocator
 cc_binary {
     name: "vendor.qti.hardware.display.allocator-service",

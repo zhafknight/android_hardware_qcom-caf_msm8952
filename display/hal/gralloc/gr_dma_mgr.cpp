@@ -129,7 +129,16 @@ int DmaManager::AllocBuffer(AllocData *data) {
   }
 
   ATRACE_BEGIN("GrallocAllocation");
+  if (data->uncached && data->heap_name == "system") {
+    data->heap_name = "system-uncached";
+  }
   dma_dev_fd_ = buffer_allocator_.Alloc(data->heap_name, data->size, flags, data->align);
+  if (dma_dev_fd_ < 0 && data->heap_name != "system") {
+    dma_dev_fd_ = buffer_allocator_.Alloc("system", data->size, flags, data->align);
+    if (dma_dev_fd_ >= 0) {
+      data->heap_name = "system";
+    }
+  }
   ATRACE_END();
   if (dma_dev_fd_ < 0) {
     ALOGE("libdma alloc failed ion_fd %d size %d align %d heap_name %s flags %x", dma_dev_fd_,
@@ -290,7 +299,7 @@ void DmaManager::GetHeapInfo(uint64_t usage, bool sensor_flag, int format,
                              unsigned int *alloc_size) {
   // Query Camera Security Framework in order to allocate from legacy/non-legacy heap
   GetCSFVersion();
-  std::string heap_name = "qcom,system";
+  std::string heap_name = "system";
 
   unsigned int type = 0;
   if (usage & GRALLOC_USAGE_PROTECTED) {
@@ -413,7 +422,7 @@ int DmaManager::SetBufferPermission(int fd, BufferPermission *buf_perm, int64_t 
   }
   if (!vm_params.empty()) {
     ret = mem_buf_->Export(fd, vm_params, shared, mem_hdl);
-    ALOGI("fd %d mem_hdl %ld ret %d", fd, *mem_hdl, ret);
+    ALOGI("fd %d mem_hdl %" PRId64 " ret %d", fd, *mem_hdl, ret);
   }
   return ret;
 }

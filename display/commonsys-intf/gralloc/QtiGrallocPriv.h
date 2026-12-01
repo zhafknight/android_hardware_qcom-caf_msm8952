@@ -130,7 +130,8 @@ struct private_handle_t : public native_handle_t {
   int fd;
   int fd_metadata;
 
-  // values sent over IPC
+  // values sent over IPC (layout matches Adreno V@0502.0 eglSubDriverAndroid.so / vulkan offsets:
+  // 0x0c=fd, 0x18=flags, 0x1c=width, 0x20=height, 0x2c=format, 0x48=size, 0x4c=offset, 0x54=base)
   int magic;
   int flags;
   int width;             // holds width of the actual buffer allocated
@@ -149,12 +150,8 @@ struct private_handle_t : public native_handle_t {
   uint64_t base;
   uint64_t base_metadata;
   uint64_t gpuaddr;
-#ifdef GRALLOC_HANDLE_HAS_RESERVED_SIZE
   unsigned int reserved_size;
-#endif
-#ifdef GRALLOC_HANDLE_HAS_CUSTOM_CONTENT_MD_RESERVED_SIZE
   unsigned int custom_content_md_reserved_size;
-#endif
   static const int kNumFds = 2;
   static const int kMagic = 'gmsm';
 #ifdef GRALLOC_HANDLE_HAS_UBWCP_FORMAT
@@ -186,13 +183,9 @@ struct private_handle_t : public native_handle_t {
         offset_metadata(0),
         base(0),
         base_metadata(0),
-        gpuaddr(0)
-#ifdef GRALLOC_HANDLE_HAS_RESERVED_SIZE
-        ,reserved_size(0)
-#endif
-#ifdef GRALLOC_HANDLE_HAS_CUSTOM_CONTENT_MD_RESERVED_SIZE
-        ,custom_content_md_reserved_size(0)
-#endif
+        gpuaddr(0),
+        reserved_size(0),
+        custom_content_md_reserved_size(0)
 #ifdef GRALLOC_HANDLE_HAS_UBWCP_FORMAT
         ,linear_size(0)
         ,ubwcp_format(format)
@@ -202,6 +195,14 @@ struct private_handle_t : public native_handle_t {
     numInts = NumInts();
     numFds = kNumFds;
   }
+
+  int GetUnalignedWidth() const { return unaligned_width; }
+  int GetUnalignedHeight() const { return unaligned_height; }
+  int GetColorFormat() const { return format; }
+  unsigned int GetLayerCount() const { return layer_count; }
+  int GetStride() const { return width; }
+  uint64_t GetUsage() const { return usage; }
+  uint64_t GetBackingstore() const { return id; }
 
   ~private_handle_t() { magic = 0; }
 
